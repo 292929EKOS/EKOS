@@ -300,6 +300,7 @@ function addSites(catIdx){
   const existing = SITE_DATA[currentAdminTab][catIdx][1];
   lines.forEach(raw => {
     let url = /^https?:\/\//i.test(raw) ? raw : "https://" + raw;
+    // Normalized duplicate checking
     if(!existing.some(existingUrl => existingUrl.toLowerCase() === url.toLowerCase())){
       existing.push(url);
     }
@@ -327,13 +328,26 @@ function returnToAdmin(){
 
 function exportHTML(btn){
   const clone = document.documentElement.cloneNode(true);
-  clone.querySelector("#lock").style.display = "";
-  clone.querySelector("#app").style.display = "none";
-  clone.querySelector("#admin").style.display = "none";
-  clone.querySelector("#back-admin-bar").style.display = "none";
-  clone.querySelector("#list").innerHTML = "";
-  clone.querySelector("#admin-list").innerHTML = "";
-  clone.querySelector("#site-data").textContent = "\n" + JSON.stringify(SITE_DATA, null, 2) + "\n";
+  
+  // Safely reset states for the exported clean slate file
+  const lockEl = clone.querySelector("#lock");
+  const appEl = clone.querySelector("#app");
+  const adminEl = clone.querySelector("#admin");
+  const backBarEl = clone.querySelector("#back-admin-bar");
+  
+  if(lockEl) lockEl.style.display = "block";
+  if(appEl) appEl.style.display = "none";
+  if(adminEl) adminEl.style.display = "none";
+  if(backBarEl) backBarEl.style.display = "none";
+  
+  const clonedList = clone.querySelector("#list");
+  const clonedAdminList = clone.querySelector("#admin-list");
+  if(clonedList) clonedList.innerHTML = "";
+  if(clonedAdminList) clonedAdminList.innerHTML = "";
+  
+  const siteDataScript = clone.querySelector("#site-data");
+  if(siteDataScript) siteDataScript.textContent = "\n" + JSON.stringify(SITE_DATA, null, 2) + "\n";
+  
   cp("<!DOCTYPE html>\n" + clone.outerHTML, btn, "Copy Updated HTML for GitHub");
 }
 
