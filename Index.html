@@ -72,7 +72,7 @@
 <div id="lock">
   <h2>EKOS</h2><p>Enter password to access</p>
   <form onsubmit="auth(event)">
-    <input type="password" id="pw" placeholder="Password" required="" autofocus="">
+    <input type="password" id="pw" placeholder="Password" required autofocus>
     <button type="submit" id="ubtn">Enter</button>
   </form>
   <div id="err">Incorrect password.</div>
@@ -294,13 +294,12 @@ function deleteCategory(catIdx){
 
 function addSites(catIdx){
   const inp = document.getElementById(`add-url-${catIdx}`);
-  const lines = inp.value.split(/[\n\r,\s]+/).map(s => s.trim()).filter(Boolean);
+  const lines = inp.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
   if(lines.length === 0) return;
 
   const existing = SITE_DATA[currentAdminTab][catIdx][1];
   lines.forEach(raw => {
     let url = /^https?:\/\//i.test(raw) ? raw : "https://" + raw;
-    // Normalized duplicate checking
     if(!existing.some(existingUrl => existingUrl.toLowerCase() === url.toLowerCase())){
       existing.push(url);
     }
@@ -329,7 +328,6 @@ function returnToAdmin(){
 function exportHTML(btn){
   const clone = document.documentElement.cloneNode(true);
   
-  // Safely reset states for the exported clean slate file
   const lockEl = clone.querySelector("#lock");
   const appEl = clone.querySelector("#app");
   const adminEl = clone.querySelector("#admin");
